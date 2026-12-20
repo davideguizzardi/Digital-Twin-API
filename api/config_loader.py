@@ -21,3 +21,7 @@ MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "laravel")
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "random_long_string_of_charactes")
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 JWT_TOKEN_EXPIRE_MINUTES = int(os.getenv("JWT_TOKEN_EXPIRE_MINUTES", 60))
+
+#LLM 
+LLM_MODEL = os.getenv("LLM_MODEL", "gemma4:e4b")
+LLM_OLLAMA_URL = os.getenv("LLM_OLLAMA_URL", "http://127.0.0.1:11434")

@@ -1,0 +1,66 @@
+{
+  "description": "Root of an automation. Which keys exist, which lists hold triggers/conditions/actions and where their templates live.",
+  "fields": {
+    "id": {
+      "type": "any"
+    },
+    "alias": {
+      "type": "string",
+      "required": true,
+      "min_length": 1,
+      "max_length": 80
+    },
+    "description": {
+      "type": "string",
+      "required": true,
+      "min_length": 1
+    },
+    "triggers": {
+      "type": "list",
+      "required": true,
+      "min_items": 1,
+      "max_items": 1,
+      "items": {
+        "type": "template",
+        "directory": "triggers",
+        "select": {
+          "by_key": "trigger"
+        }
+      }
+    },
+    "conditions": {
+      "type": "list",
+      "required": true,
+      "items": {
+        "type": "template",
+        "directory": "conditions",
+        "select": {
+          "by_key": "condition"
+        }
+      }
+    },
+    "actions": {
+      "type": "list",
+      "required": true,
+      "min_items": 1,
+      "items": {
+        "type": "template",
+        "directory": "actions",
+        "select": {
+          "match": true
+        }
+      }
+    },
+    "mode": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "single",
+        "restart",
+        "queued",
+        "parallel"
+      ]
+    }
+  },
+  "rules": []
+}

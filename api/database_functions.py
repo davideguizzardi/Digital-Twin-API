@@ -179,7 +179,7 @@ def initialize_database():
         "Map_file": 'CREATE TABLE "Map_file" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "floor" INTEGER NOT NULL UNIQUE, "url" TEXT NOT NULL)', 
         "Service_logs": 'CREATE TABLE "Service_logs" ("user" TEXT NOT NULL, "service" TEXT NOT NULL, "target" TEXT, "payload" TEXT, "timestamp" INTEGER NOT NULL);',
         "User_Preferences": 'CREATE TABLE "User_Preferences" ("user_id" TEXT NOT NULL, "preferences" TEXT, "data_collection" INTEGER, "data_disclosure" INTEGER, PRIMARY KEY("user_id"));',
-        "User": 'CREATE TABLE "User" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "username" TEXT NOT NULL UNIQUE, "created_at" TEXT, "preferences" TEXT, "data_collection" INTEGER, "data_disclosure" INTEGER, "url_photo" TEXT);'
+        "User": 'CREATE TABLE "User" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "username" TEXT NOT NULL UNIQUE, "created_at" TEXT, "preferences" TEXT, "data_collection" INTEGER, "data_disclosure" INTEGER, "url_photo" TEXT, "therapy" TEXT);'
     }
 
     consumption_db_tables = {
@@ -324,19 +324,19 @@ def add_user_privacy_settings(settings_list:list):
 
 
 def get_all_user_preferences():
-    return fetch_multiple_elements(DbPathEnum.CONFIGURATION,"SELECT username,preferences FROM User")
+    return fetch_multiple_elements(DbPathEnum.CONFIGURATION,"SELECT id,username,preferences FROM User")
 
 
 def get_all_user_privacy_settings():
-    return fetch_multiple_elements(DbPathEnum.CONFIGURATION,"SELECT username,data_collection,data_disclosure FROM User")
+    return fetch_multiple_elements(DbPathEnum.CONFIGURATION,"SELECT id,username,data_collection,data_disclosure FROM User")
 
 def get_user_preferences_by_user(username:str):
-    query = "SELECT username,preferences FROM User WHERE username = ?"
+    query = "SELECT id,username,preferences FROM User WHERE username = ?"
     params = (username,) 
     return fetch_one_element(DbPathEnum.CONFIGURATION,query,params)
 
 def get_user_privacy_settings_by_user(username:str):
-    query = "SELECT username,data_collection,data_disclosure FROM User WHERE username = ?"
+    query = "SELECT id,username,data_collection,data_disclosure FROM User WHERE username = ?"
     params = (username,) 
     return fetch_one_element(DbPathEnum.CONFIGURATION,query,params)
 
@@ -352,9 +352,9 @@ def delete_user(username:str):
 def get_all_users():
     return fetch_multiple_elements(DbPathEnum.CONFIGURATION,"SELECT * FROM User")
 
-def get_user(email:str):
+def get_user(username:str):
     query = "SELECT * FROM User WHERE username = ?"
-    return fetch_one_element(DbPathEnum.CONFIGURATION, query, (email,))
+    return fetch_one_element(DbPathEnum.CONFIGURATION, query, (username,))
 
 def add_user(username:str):
     # Default values
@@ -363,8 +363,8 @@ def add_user(username:str):
     preference = "Health;Security;Entertainment;Study"
     url_photo = None
     query = (
-        "INSERT INTO User (username, created_at, preferences, data_collection, data_disclosure, url_photo)"
-        "VALUES (?, ?, ?, ?, ?, ?)"
+        "INSERT INTO User (username, created_at, preferences, data_collection, data_disclosure, url_photo,therapy)"
+        "VALUES (?, ?, ?, ?, ?, ?,?)"
     )
     values = (
         username,
@@ -373,12 +373,17 @@ def add_user(username:str):
         0,
         0,
         url_photo,
+        None
     )
     return add_multiple_elements(DbPathEnum.CONFIGURATION, query, [values])
 
 def add_user_photo_files(photo_files_list:list):
     query="UPDATE User SET url_photo=? WHERE username=?"
     return add_multiple_elements(DbPathEnum.CONFIGURATION,query,photo_files_list)
+
+def add_therapy_to_user(username:str,therapy:str):
+    query="UPDATE User SET therapy=? WHERE username=?"
+    return add_multiple_elements(DbPathEnum.CONFIGURATION,query,[(therapy,username)])
 
 #endregion
 

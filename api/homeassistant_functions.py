@@ -545,7 +545,10 @@ def createAutomation(name:str,description:str,triggers:list,conditions:list,acti
     return (id,response.text)
 
 def createAutomationDirect(automation):
-    automation["id"]=str(automation["id"])
+    if "id" in automation:
+        automation["id"]=str(automation["id"])
+    else:
+        automation["id"]=str(randint(1,100))
     body=automation
     response = post(base_url+"/config/automation/config/"+str(automation["id"]), headers=headers, json=body)
     return (automation["id"],response.text)

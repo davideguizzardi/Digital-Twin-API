@@ -1,0 +1,23 @@
+{
+  "description": "Fires at sunrise or sunset, optionally shifted by an offset (negative = before).",
+  "fields": {
+    "trigger": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "sun"
+      ]
+    },
+    "event": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "sunrise",
+        "sunset"
+      ]
+    },
+    "offset": {
+      "type": "offset"
+    }
+  }
+}

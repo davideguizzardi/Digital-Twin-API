@@ -1,0 +1,31 @@
+{
+  "description": "True while a switch or binary sensor is on or off, optionally for some time.",
+  "fields": {
+    "condition": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "state"
+      ]
+    },
+    "entity_id": {
+      "type": "entity_id",
+      "required": true,
+      "domains": [
+        "binary_sensor",
+        "switch"
+      ]
+    },
+    "state": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "on",
+        "off"
+      ]
+    },
+    "for": {
+      "type": "duration"
+    }
+  }
+}

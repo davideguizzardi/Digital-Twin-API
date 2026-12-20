@@ -1,0 +1,41 @@
+{
+  "description": "Sends a notification to a phone: device_id of the mobile_app device, domain \"mobile_app\", type \"notify\", message and an optional title.",
+  "match": {
+    "equals": {
+      "domain": "mobile_app",
+      "type": "notify"
+    }
+  },
+  "fields": {
+    "device_id": {
+      "type": "device_id",
+      "required": true,
+      "description": "device_id of the phone (a device of the mobile_app integration)."
+    },
+    "domain": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "mobile_app"
+      ]
+    },
+    "type": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "notify"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "required": true,
+      "min_length": 1,
+      "description": "Text of the notification, in the user's language."
+    },
+    "title": {
+      "type": "string",
+      "min_length": 1,
+      "description": "Optional title. Add it only if the user asked for one."
+    }
+  }
+}

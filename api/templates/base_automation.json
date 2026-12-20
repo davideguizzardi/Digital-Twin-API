@@ -1,0 +1,18 @@
+{
+"alias": "[PUT AUTOMATION NAME HERE]",
+  "description": "[PUT DESCRIPTION HERE]",
+  "mode": "single",
+  "triggers": [
+    {
+    }
+  ],
+  "conditions": [],
+  "actions": [
+    {
+      "service": "[PUT SERVICE HERE]",
+      "device_id": "",
+      "entity_id": "",
+      "domain": "[PUT DOMAIN HERE]"
+    }
+  ]
+}

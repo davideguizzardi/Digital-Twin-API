@@ -1,0 +1,56 @@
+{
+  "description": "Fires on a device event (turned on/off, opened, ...).",
+  "fields": {
+    "trigger": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "device"
+      ]
+    },
+    "type": {
+      "type": "string",
+      "required": true,
+      "enum_by": {
+        "field": "domain",
+        "values": {
+          "cover": [
+            "opened",
+            "closed",
+            "opening",
+            "closing"
+          ]
+        },
+        "default": [
+          "turned_on",
+          "turned_off",
+          "changed_states"
+        ]
+      }
+    },
+    "device_id": {
+      "type": "device_id",
+      "required": true
+    },
+    "entity_id": {
+      "type": "entity_id",
+      "required": true
+    },
+    "domain": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "type": "entity_belongs_to_device",
+      "entity_field": "entity_id",
+      "device_field": "device_id"
+    },
+    {
+      "type": "domain_of",
+      "field": "domain",
+      "entity_field": "entity_id"
+    }
+  ]
+}

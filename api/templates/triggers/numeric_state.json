@@ -1,0 +1,47 @@
+{
+  "description": "Fires when a sensor value is above and/or below a limit, optionally for some time.",
+  "fields": {
+    "trigger": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "numeric_state"
+      ]
+    },
+    "entity_id": {
+      "type": "list",
+      "required": true,
+      "min_items": 1,
+      "max_items": 1,
+      "items": {
+        "type": "entity_id",
+        "domains": [
+          "sensor"
+        ]
+      }
+    },
+    "above": {
+      "type": "number"
+    },
+    "below": {
+      "type": "number"
+    },
+    "for": {
+      "type": "duration"
+    }
+  },
+  "rules": [
+    {
+      "type": "any_of",
+      "fields": [
+        "above",
+        "below"
+      ]
+    },
+    {
+      "type": "less_than",
+      "field": "above",
+      "other": "below"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "description": "Calls a service on a device: action \"domain.service\", target device, data = service parameters.",
+  "match": {
+    "has_any_key": [
+      "action",
+      "service",
+      "target"
+    ]
+  },
+  "fields": {
+    "action": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
+      "message": "must look like \"domain.service\", for example \"switch.turn_on\""
+    },
+    "metadata": {
+      "type": "object",
+      "required": true,
+      "empty": true
+    },
+    "data": {
+      "type": "object",
+      "required": true
+    },
+    "target": {
+      "type": "object",
+      "required": true,
+      "fields": {
+        "device_id": {
+          "type": "device_id",
+          "required": true
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "type": "service",
+      "field": "action",
+      "device_field": "target.device_id",
+      "data_field": "data",
+      "standard_services": {
+        "switch": [
+          "turn_on",
+          "turn_off",
+          "toggle"
+        ],
+        "light": [
+          "turn_on",
+          "turn_off",
+          "toggle"
+        ],
+        "fan": [
+          "turn_on",
+          "turn_off",
+          "toggle"
+        ],
+        "input_boolean": [
+          "turn_on",
+          "turn_off",
+          "toggle"
+        ],
+        "cover": [
+          "open_cover",
+          "close_cover",
+          "stop_cover",
+          "toggle"
+        ]
+      }
+    }
+  ]
+}

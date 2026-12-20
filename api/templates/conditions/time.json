@@ -1,0 +1,45 @@
+{
+  "description": "True during a time window and/or on certain weekdays.",
+  "fields": {
+    "condition": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "time"
+      ]
+    },
+    "after": {
+      "type": "time"
+    },
+    "before": {
+      "type": "time"
+    },
+    "weekday": {
+      "type": "list",
+      "min_items": 1,
+      "unique": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      }
+    }
+  },
+  "rules": [
+    {
+      "type": "any_of",
+      "fields": [
+        "after",
+        "before",
+        "weekday"
+      ]
+    }
+  ]
+}

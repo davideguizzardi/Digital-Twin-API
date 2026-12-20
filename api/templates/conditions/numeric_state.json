@@ -1,0 +1,39 @@
+{
+  "description": "True while a sensor value is above and/or below a limit.",
+  "fields": {
+    "condition": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "numeric_state"
+      ]
+    },
+    "entity_id": {
+      "type": "entity_id",
+      "required": true,
+      "domains": [
+        "sensor"
+      ]
+    },
+    "above": {
+      "type": "number"
+    },
+    "below": {
+      "type": "number"
+    }
+  },
+  "rules": [
+    {
+      "type": "any_of",
+      "fields": [
+        "above",
+        "below"
+      ]
+    },
+    {
+      "type": "less_than",
+      "field": "above",
+      "other": "below"
+    }
+  ]
+}

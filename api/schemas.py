@@ -57,6 +57,10 @@ class User_Log(BaseModel):
 class User_Log_List(BaseModel):
     data:list[User_Log]
 
+class User_Therapy(BaseModel):
+    username:str
+    therapy:object
+
 
 class Automation(BaseModel):
     automation:object
@@ -148,6 +152,10 @@ class AdminCreateRequest(BaseModel):
     username: str
     email: str
     password: str
+
+
+class LLMChatRequest(BaseModel):
+    message: str
 
 
 

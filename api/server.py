@@ -26,6 +26,9 @@ from routers.authenticationRouter import getAuthenticationRouter,get_current_use
 from routers.healthCheckRouter import getHealthRouter
 from routers.simulationRouter import getSimulationRouter
 
+
+from routers.llmRouter import getLLMRouter
+
 from homeassistant_functions import initializeToken,checkHomeAssistant
 from database_functions import initialize_database,add_log,checkMongodb,checkConsumptionExtraction
 from config_loader import HOST, PORT, ENABLE_DEMO, ENABLE_PREDICTION,ENABLE_AUTHENTICATION
@@ -55,6 +58,7 @@ def create_api(enable_prediction:False,enable_demo:False):
     ]
 
     protected_routers=[
+        getLLMRouter(),
         getEntityRouter(enable_demo),
         getDeviceRouter(enable_demo),
         getHistoryRouter(),
