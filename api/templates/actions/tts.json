@@ -1,0 +1,65 @@
+{
+  "description": "Speaks a message aloud on a media player: action \"tts.speak\", target the tts device, data with cache, media_player_entity_id, message and language.",
+  "match": {
+    "equals": {
+      "action": "tts.speak"
+    }
+  },
+  "fields": {
+    "action": {
+      "type": "string",
+      "required": true,
+      "enum": [
+        "tts.speak"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "required": true,
+      "empty": true
+    },
+    "target": {
+      "type": "object",
+      "required": true,
+      "fields": {
+        "device_id": {
+          "type": "device_id",
+          "required": true,
+          "description": "device_id of the text-to-speech device (its state_entity_id starts with \"tts.\")."
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "required": true,
+      "fields": {
+        "cache": {
+          "type": "boolean",
+          "required": true,
+          "description": "Always true."
+        },
+        "media_player_entity_id": {
+          "type": "entity_id",
+          "required": true,
+          "domains": [
+            "media_player"
+          ],
+          "description": "entity_id of the media player that speaks (a media_player.* entity from the device list)."
+        },
+        "message": {
+          "type": "string",
+          "required": true,
+          "min_length": 1,
+          "description": "The text to speak, in the user's language."
+        },
+        "language": {
+          "type": "string",
+          "required": true,
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+          "message": "must be a language code such as \"it\" or \"en\"",
+          "description": "Language of the message as a code (it, en, fr, ...): the language the message is written in."
+        }
+      }
+    }
+  }
+}

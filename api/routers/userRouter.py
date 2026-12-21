@@ -5,14 +5,17 @@ import os,shutil
 from database_functions import (
     get_all_user_preferences,add_user_preferences,get_user_preferences_by_user,
     get_all_user_privacy_settings,add_user_privacy_settings,get_user_privacy_settings_by_user,
-    get_user,get_all_users,add_user,delete_user,add_user_photo_files
+    get_user,get_all_users,add_user,delete_user,add_user_photo_files,
+    add_therapy_to_user
     )
 
 from schemas import (
     Operation_Out,
     User_Preference_List,User_Privacy_List,
-    AdminCreateRequest
+    AdminCreateRequest,
+    User_Therapy
     )
+import json
 
 PHOTO_DIR = "storage/user"
 os.makedirs(PHOTO_DIR, exist_ok=True)
@@ -27,7 +30,11 @@ def getUserRouter():
     
     @user_router.get("")
     def Get_All_Users():
-        return get_all_users()
+        users=get_all_users()
+        for user in users:
+            if user.get("therapy"):
+                user["therapy"]= json.loads(user.get("therapy","{}"))
+        return users
     
     @user_router.delete("/{username}")
     def Delete_User(username:str):
@@ -38,13 +45,13 @@ def getUserRouter():
         preferences=get_all_user_preferences()
         res=[]
         for user in preferences:
-            res.append({"user_id":user["user_id"],"preferences":user["preferences"].split(",")})
+            res.append({"user_id":user["id"],"preferences":user["preferences"].split(",")})
         return res
     
     @user_router.get("/preferences/{username}")
     def Get_Preferences_Of_Single_User(username:str):
         user= get_user_preferences_by_user(username)
-        return {"user_id":user["user_id"],"preferences":user["preferences"].split(",")} if user else {}
+        return {"user_id":user["id"],"username":user["username"],"preferences":user["preferences"].split(",")} if user else {}
     
     @user_router.put("/preferences",response_model=Operation_Out)
     def Add_User_Preferences(preferences_list:User_Preference_List):
@@ -58,13 +65,13 @@ def getUserRouter():
         preferences=get_all_user_privacy_settings()
         res=[]
         for user in preferences:
-            res.append({"user_id":user["user_id"],"data_collection":bool(user["data_collection"]),"data_disclosure":bool(user["data_disclosure"])})
+            res.append({"user_id":user["id"],"username":user["username"],"data_collection":bool(user["data_collection"]),"data_disclosure":bool(user["data_disclosure"])})
         return res
     
     @user_router.get("/privacy/{user_id}")
     def Get_Privacy_Setting_Of_Single_User(user_id:str):
         user= get_user_privacy_settings_by_user(user_id)
-        return {"user_id":user["user_id"],"data_collection":bool(user["data_collection"]),"data_disclosure":bool(user["data_disclosure"])} if user else {}
+        return {"user_id":user["id"],"data_collection":bool(user["data_collection"]),"data_disclosure":bool(user["data_disclosure"])} if user else {}
     
     @user_router.put("/privacy",response_model=Operation_Out)
     def Add_User_Privacy_Settings(privacy_list:User_Privacy_List):
@@ -72,6 +79,11 @@ def getUserRouter():
         for user in privacy_list.data:
             to_add.append((user.user_id,user.data_collection,user.data_disclosure))
         return {"success":add_user_privacy_settings(to_add)}
+
+
+    @user_router.post("/therapy")
+    def Add_User_Therapy(request:User_Therapy):
+        return {"success":add_therapy_to_user(request.username,json.dumps(request.therapy))}
     
 
     @user_router.post("/photo")
