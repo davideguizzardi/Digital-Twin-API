@@ -22,6 +22,7 @@ from automation_tool import TOOL_NAME, build_tool_definition, run_tool
 from automation_diff import diff_automations
 from ui_refs import resolve_refs
 from llm_devices import describe_devices
+from suggestions import suggest
 from patient_context import format_user_context
 """System prompt for the automation-creation agent.
 
@@ -393,6 +394,12 @@ class ContextRequest(BaseModel):
     therapy: Optional[dict] = None  # only used if the database row has no therapy
 
 
+class SuggestRequest(BaseModel):
+    automation: dict                          # the automation as the editor has it
+    language: Optional[str] = None            # the interface language, for the reason
+    dismissed: Optional[list] = None          # reasons of suggestions the caregiver dismissed
+
+
 class Busy(Exception):
     """A turn is already running (history and current_automation.json are shared)."""
 
@@ -530,6 +537,33 @@ def run_turn(user_text, emit=None):
         _turn_lock.release()
 
 
+_suggest_lock = threading.Lock()
+
+
+def run_suggestion(request):
+    """One suggestion for the automation in `request`, or None. Never saves anything.
+
+    Skipped (None) while a chat turn is running or another suggestion is being made,
+    so suggestions never compete with the conversation. Failures are logged and
+    count as "no suggestion": this runs on its own and must not bother the caregiver.
+    """
+    if _turn_lock.locked() or not _suggest_lock.acquire(blocking=False):
+        return None
+    try:
+        devices = getDevicesFast()["data"]
+        return suggest(
+            request.automation, devices, call_llm, get_services_for_entity,
+            language=request.language or "English",
+            dismissed=[d for d in (request.dismissed or []) if isinstance(d, str)],
+            patient_context=format_user_context(selected_user),
+        )
+    except Exception:
+        logger.exception("Suggestion failed")
+        return None
+    finally:
+        _suggest_lock.release()
+
+
 def _sse(event):
     return f"data: {json.dumps(event, ensure_ascii=False, default=str)}\n\n"
 
@@ -602,6 +636,10 @@ def getLLMRouter():
         except Busy as e:
             raise HTTPException(status_code=409, detail=str(e))
         return {"user_id": _user_key(selected_user), "reset": reset}
+
+    @llm_router.post("/suggest")
+    def suggest_improvement(suggest_request: SuggestRequest):
+        return {"suggestion": run_suggestion(suggest_request)}
 
     @llm_router.post("/chat")
     def chat_with_llm(llmchat_request: LLMChatRequest):
